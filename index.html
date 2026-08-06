@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Simulador de escenarios — Just Shopify</title>
+<style>
+  :root{
+    --ink:#2A2E2B;
+    --ink-soft:#5B6158;
+    --bg:#F6F3EC;
+    --panel:#FFFFFF;
+    --line:#E4DFD1;
+    --pine:#2B4A43;
+    --pine-dark:#1D332E;
+    --plum:#6B4E71;
+    --plum-light:#EFE6F1;
+    --gold:#C9A24B;
+    --gold-light:#FBF2DD;
+    --danger:#B14B3F;
+    --danger-bg:#FBEAE6;
+    --success:#3C6E4F;
+    --success-bg:#E9F2EA;
+    --radius:12px;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+  }
+  .app{max-width:1180px;margin:0 auto;padding:24px 20px 60px;}
+  .topbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;margin-bottom:22px;}
+  .brand{display:flex;align-items:center;gap:10px;}
+  .brand-mark{width:36px;height:36px;border-radius:8px;background:var(--pine);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;letter-spacing:0.5px;}
+  .brand-text h1{font-size:16px;margin:0;font-weight:700;}
+  .brand-text p{font-size:12px;margin:0;color:var(--ink-soft);}
+  .option-toggle{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px;}
+  .option-toggle button{
+    border:none;background:transparent;padding:8px 16px;border-radius:999px;font-size:13px;font-weight:600;
+    color:var(--ink-soft);cursor:pointer;transition:all .15s ease;
+  }
+  .option-toggle button.active{background:var(--pine);color:#fff;}
+
+  .layout{display:flex;gap:20px;align-items:flex-start;}
+  .sidebar{
+    width:270px;flex-shrink:0;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    padding:14px;position:sticky;top:20px;
+  }
+  .sidebar h3{font-size:11px;text-transform:uppercase;letter-spacing:0.06em;color:var(--ink-soft);margin:14px 0 6px;font-weight:700;}
+  .sidebar h3:first-child{margin-top:0;}
+  .scenario-btn{
+    display:block;width:100%;text-align:left;background:transparent;border:none;border-radius:8px;
+    padding:9px 10px;font-size:13px;color:var(--ink);cursor:pointer;margin-bottom:2px;line-height:1.35;
+  }
+  .scenario-btn:hover{background:var(--bg);}
+  .scenario-btn.active{background:var(--plum-light);color:var(--plum);font-weight:600;}
+
+  .stage{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px;min-width:0;}
+  .stage-header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px;flex-wrap:wrap;gap:8px;}
+  .stage-header h2{font-size:16px;margin:0;font-weight:700;}
+  .step-count{font-size:12px;color:var(--ink-soft);}
+
+  .browser{border:1px solid var(--line);border-radius:10px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.04);}
+  .browser-chrome{background:#EDEAE1;padding:8px 12px;display:flex;align-items:center;gap:10px;}
+  .dots{display:flex;gap:5px;}
+  .dots span{width:8px;height:8px;border-radius:50%;background:#D4CFC0;display:block;}
+  .address{flex:1;background:#fff;border-radius:14px;padding:5px 12px;font-family:ui-monospace,Menlo,monospace;font-size:11.5px;color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+
+  .storefront-header{padding:14px 16px;display:flex;align-items:center;justify-content:space-between;background:var(--pine);color:#fff;position:relative;min-height:24px;}
+  .header-none{font-size:13px;opacity:0.75;font-style:italic;}
+  .header-consultora{display:flex;align-items:center;gap:10px;}
+  .avatar{width:34px;height:34px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--pine-dark);font-size:14px;flex-shrink:0;}
+  .header-consultora .name{font-size:13.5px;font-weight:600;}
+  .header-consultora .tag{font-size:10.5px;opacity:0.75;display:block;}
+
+  .storefront-body{background:#fff;padding:16px;position:relative;min-height:190px;}
+  .product-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;opacity:0.55;}
+  .product{background:var(--bg);border-radius:8px;height:78px;border:1px solid var(--line);}
+
+  .profile-widget{
+    position:absolute;top:12px;right:12px;width:230px;background:var(--gold-light);border:1px solid #E6D3A0;
+    border-radius:9px;padding:10px 12px;font-size:11.5px;
+  }
+  .profile-widget .label{font-size:10px;text-transform:uppercase;letter-spacing:0.05em;color:#8A6A22;font-weight:700;margin-bottom:3px;}
+  .profile-widget .caption{font-size:10px;color:#9C7F3F;font-style:italic;margin-top:4px;line-height:1.4;}
+  .profile-widget.empty{color:#8A6A22;font-style:italic;}
+  .profile-none{
+    position:absolute;top:12px;right:12px;width:200px;border:1px dashed var(--line);border-radius:9px;
+    padding:10px 12px;font-size:11px;color:var(--ink-soft);font-style:italic;
+  }
+
+  .banner{padding:11px 16px;font-size:13px;font-weight:600;border-top:1px solid var(--line);}
+  .banner.block{background:var(--danger-bg);color:var(--danger);}
+  .banner.success{background:var(--success-bg);color:var(--success);}
+  .banner.info{background:var(--plum-light);color:var(--plum);}
+
+  .narration{margin-top:18px;display:flex;gap:12px;align-items:flex-start;min-height:24px;}
+  .actor-tag{flex-shrink:0;font-size:10.5px;font-weight:700;padding:4px 9px;border-radius:6px;text-transform:uppercase;letter-spacing:0.04em;margin-top:2px;}
+  .actor-tag.cliente{background:var(--plum-light);color:var(--plum);}
+  .actor-tag.tienda{background:#E2EAE5;color:var(--pine);}
+  .narration-text{font-size:14.5px;line-height:1.5;}
+
+  .choices{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;align-items:center;}
+  .choices .prompt{width:100%;font-size:12px;color:var(--ink-soft);margin-bottom:2px;}
+  .choice-btn{
+    background:var(--panel);border:1.5px solid var(--pine);color:var(--pine);font-weight:600;font-size:13px;
+    padding:9px 16px;border-radius:8px;cursor:pointer;
+  }
+  .choice-btn:hover{background:var(--pine);color:#fff;}
+
+  .timeline{display:flex;gap:5px;margin-top:18px;flex-wrap:wrap;}
+  .timeline .dot{width:7px;height:7px;border-radius:50%;background:var(--line);}
+  .timeline .dot.done{background:var(--pine);}
+  .timeline .dot.current{background:var(--gold);width:9px;height:9px;}
+
+  .controls{display:flex;align-items:center;gap:10px;margin-top:18px;flex-wrap:wrap;}
+  .btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:13px;font-weight:600;padding:9px 16px;border-radius:8px;cursor:pointer;}
+  .btn:hover{background:var(--bg);}
+  .btn.primary{background:var(--pine);color:#fff;border-color:var(--pine);}
+  .btn.primary:hover{background:var(--pine-dark);}
+  .btn:disabled{opacity:0.35;cursor:not-allowed;}
+  .spacer{flex:1;}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-mark">J</div>
+      <div class="brand-text">
+        <h1>Simulador de escenarios</h1>
+        <p>Just América · Shopify Plus</p>
+      </div>
+    </div>
+    <div class="option-toggle" id="optionToggle">
+      <button class="active" disabled>Opción 2 — Mejorada (definición decidida)</button>
+    </div>
+  </div>
+
+  <div class="layout">
+    <div class="sidebar" id="sidebar"></div>
+
+    <div class="stage">
+      <div class="stage-header">
+        <h2 id="scenarioTitle"></h2>
+        <span class="step-count" id="stepCount"></span>
+      </div>
+
+      <div class="browser">
+        <div class="browser-chrome">
+          <div class="dots"><span></span><span></span><span></span></div>
+          <div class="address" id="addressBar"></div>
+        </div>
+        <div class="storefront-header" id="storeHeader"></div>
+        <div class="storefront-body" id="storeBody">
+          <div class="product-grid"><div class="product"></div><div class="product"></div><div class="product"></div></div>
+        </div>
+        <div id="bannerSlot"></div>
+      </div>
+
+      <div class="narration" id="narrationSlot"></div>
+      <div class="choices" id="choicesSlot"></div>
+      <div class="timeline" id="timelineSlot"></div>
+
+      <div class="controls">
+        <button class="btn" id="btnPrev">‹ Anterior</button>
+        <button class="btn primary" id="btnNext">Siguiente ›</button>
+        <button class="btn" id="btnAuto">▶ Reproducir</button>
+        <div class="spacer"></div>
+        <button class="btn" id="btnReset">Reiniciar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function step(url, headerType, headerName, profile, banner, narration, actor){
+  return {kind:"step", url:url, headerType:headerType, headerName:headerName, profile:profile, banner:banner, narration:narration, actor:actor};
+}
+function choice(prompt, options){
+  return {kind:"choice", prompt:prompt, options:options};
+}
+
+const ALGO_NOTE = "La venta se asigna por el algoritmo a quien le compró por última vez en los últimos 5 años, o en su defecto va al fondo o por geo según país";
+
+function compraChoice(url, headerType, headerName, profile, successText){
+  return choice("¿Compra?", [
+    {label:"Sí, compra", steps:[
+      step(url, headerType, headerName, profile, null, "Confirma la compra", "cliente"),
+      step(url, headerType, headerName, profile, {type:"success", text:successText}, successText, "tienda"),
+    ]},
+    {label:"No compra", steps:[
+      step(url, headerType, headerName, profile, {type:"info", text:"No pasa nada por ahora — sigue navegando"}, "No pasa nada por ahora — sigue navegando", "tienda"),
+    ]}
+  ]);
+}
+
+const scenarios = {
+
+Guest_LinkX: {
+  title: "Guest — entra por link de una consultora (X)",
+  flow: [
+    step("just.shop/ar/tienda-de-x","consultora","X",null,null,"Entra a la tienda por el link de X","cliente"),
+    step("just.shop/ar/tienda-de-x","consultora","X",null,null,"Muestra la tienda de X (foto y nombre en el header)","tienda"),
+    step("just.shop/ar/tienda-de-x","consultora","X",null,null,"Completa sus datos y avanza a pagar","cliente"),
+    choice("¿Es consultora?", [
+      {label:"Es consultora", steps:[
+        step("just.shop/ar/tienda-de-x","consultora","X",null,{type:"block",text:"No puede completar la compra"},"No puede completar la compra","tienda"),
+      ]},
+      {label:"No es consultora", steps:[
+        step("just.shop/ar/tienda-de-x","consultora","X",null,null,"Confirma la compra","cliente"),
+        step("just.shop/ar/tienda-de-x","consultora","X",null,{type:"success",text:"La venta queda a nombre de X"},"La venta queda a nombre de X","tienda"),
+      ]}
+    ])
+  ]
+},
+
+Guest_General: {
+  title: "Guest — entra por la tienda general (sin link)",
+  flow: [
+    step("just.shop/ar/tienda","none",null,null,null,"Entra a la tienda general (sin link de nadie)","cliente"),
+    step("just.shop/ar/tienda","none",null,null,null,"No muestra ninguna consultora","tienda"),
+    step("just.shop/ar/tienda","none",null,null,null,"Completa sus datos y avanza a pagar","cliente"),
+    choice("¿Es consultora?", [
+      {label:"Es consultora", steps:[
+        step("just.shop/ar/tienda","none",null,null,{type:"block",text:"No puede completar la compra"},"No puede completar la compra","tienda"),
+      ]},
+      {label:"No es consultora", steps:[
+        step("just.shop/ar/tienda","none",null,null,null,"Confirma la compra","cliente"),
+        step("just.shop/ar/tienda","none",null,null,{type:"success",text:ALGO_NOTE},ALGO_NOTE,"tienda"),
+      ]}
+    ])
+  ]
+},
+
+Guest_Buscador: {
+  title: "Guest — cambia de consultora usando el buscador",
+  flow: [
+    choice("¿Cómo entra?", [
+      {label:"Por link de X", steps:[
+        step("just.shop/ar/tienda-de-x","consultora","X",null,null,"Entra por el link de X","cliente"),
+        step("just.shop/ar/tienda-de-x","consultora","X",null,null,"Muestra la tienda de X","tienda"),
+        step("just.shop/ar/buscador","consultora","X",null,null,"Usa el buscador y elige a otra consultora (Z)","cliente"),
+        step("just.shop/ar/tienda-de-z","consultora","Z",null,null,"Lo lleva a la tienda de Z","tienda"),
+        choice("¿Compra?", [
+          {label:"Compra con Z", steps:[
+            step("just.shop/ar/tienda-de-z","consultora","Z",null,null,"Confirma la compra","cliente"),
+            step("just.shop/ar/tienda-de-z","consultora","Z",null,{type:"success",text:"La venta queda a nombre de Z"},"La venta queda a nombre de Z","tienda"),
+          ]},
+          {label:"No compra", steps:[
+            step("just.shop/ar/tienda-de-z","consultora","Z",null,{type:"info",text:"No pasa nada — no hay ninguna cuenta ni perfil donde guardar esta elección (es guest)"},"No pasa nada — no hay ninguna cuenta ni perfil donde guardar esta elección (es guest)","tienda"),
+          ]}
+        ])
+      ]},
+      {label:"Por la tienda general", steps:[
+        step("just.shop/ar/tienda","none",null,null,null,"Entra sin link","cliente"),
+        step("just.shop/ar/tienda","none",null,null,null,"No muestra ninguna consultora","tienda"),
+        step("just.shop/ar/buscador","none",null,null,null,"Usa el buscador y elige a otra consultora (Z)","cliente"),
+        step("just.shop/ar/tienda-de-z","consultora","Z",null,null,"Lo lleva a la tienda de Z","tienda"),
+        choice("¿Compra?", [
+          {label:"Compra con Z", steps:[
+            step("just.shop/ar/tienda-de-z","consultora","Z",null,null,"Confirma la compra","cliente"),
+            step("just.shop/ar/tienda-de-z","consultora","Z",null,{type:"success",text:"La venta queda a nombre de Z"},"La venta queda a nombre de Z","tienda"),
+          ]},
+          {label:"No compra", steps:[
+            step("just.shop/ar/tienda-de-z","consultora","Z",null,{type:"info",text:"No pasa nada — no hay ninguna cuenta ni perfil donde guardar esta elección (es guest)"},"No pasa nada — no hay ninguna cuenta ni perfil donde guardar esta elección (es guest)","tienda"),
+          ]}
+        ])
+      ]}
+    ])
+  ]
+},
+
+Registro_LinkX: {
+  title: "Registro — vía link de una consultora (X)",
+  flow: [
+    step("just.shop/ar/tienda-de-x/registro","consultora","X",null,null,"Se registra entrando por el link de X","cliente"),
+    choice("¿Es consultora?", [
+      {label:"Es consultora", steps:[
+        step("just.shop/ar/tienda-de-x/registro","consultora","X",null,{type:"block",text:"No puede crear una cuenta de cliente"},"No puede crear una cuenta de cliente","tienda"),
+      ]},
+      {label:"No es consultora", steps:[
+        step("just.shop/ar/tienda-de-x","consultora","X",null,{type:"success",text:"Cuenta creada"},"Cuenta creada","tienda"),
+        compraChoice("just.shop/ar/tienda-de-x","consultora","X",null,"La venta queda a nombre de X")
+      ]}
+    ])
+  ]
+},
+
+Registro_General: {
+  title: "Registro — vía la tienda general",
+  flow: [
+    step("just.shop/ar/tienda/registro","none",null,null,null,"Se registra desde la tienda general","cliente"),
+    choice("¿Es consultora?", [
+      {label:"Es consultora", steps:[
+        step("just.shop/ar/tienda/registro","none",null,null,{type:"block",text:"No puede crear una cuenta de cliente"},"No puede crear una cuenta de cliente","tienda"),
+      ]},
+      {label:"No es consultora", steps:[
+        step("just.shop/ar/tienda","none",null,null,{type:"success",text:"Cuenta creada"},"Cuenta creada","tienda"),
+        compraChoice("just.shop/ar/tienda","none",null,null,ALGO_NOTE)
+      ]}
+    ])
+  ]
+},
+
+Op2_Login_General: {
+  title: "Login vía la tienda general",
+  option: 2,
+  flow: [
+    step("just.shop/ar/tienda/login","none",null,null,null,"Inicia sesión en la tienda general (sin link)","cliente"),
+    choice("¿Es consultora?", [
+      {label:"Es consultora", steps:[
+        step("just.shop/ar/tienda/login","none",null,null,{type:"block",text:"No puede entrar como cliente"},"No puede entrar como cliente","tienda"),
+      ]},
+      {label:"No es consultora", steps:[
+        choice("¿Le compró antes a alguien en los últimos 5 años?", [
+          {label:"Sí, le compró a Y", steps:[
+            step("just.shop/ar/tienda-de-y","consultora","Y","show:Y",null,"Lo lleva automáticamente a la tienda de Y (última consultora que le compró)","tienda"),
+            compraChoice("just.shop/ar/tienda-de-y","consultora","Y","show:Y",ALGO_NOTE)
+          ]},
+          {label:"No, nunca le compró a nadie", steps:[
+            step("just.shop/ar/tienda","none",null,"empty",null,"Se queda en la tienda general","tienda"),
+            compraChoice("just.shop/ar/tienda","none",null,"empty",ALGO_NOTE)
+          ]}
+        ])
+      ]}
+    ])
+  ]
+},
+
+Op2_Login_LinkZ: {
+  title: "Login vía link de otra consultora (Z)",
+  option: 2,
+  flow: [
+    step("just.shop/ar/tienda-de-z/login","consultora","Z","show:Y",null,"Inicia sesión entrando por el link de Z","cliente"),
+    step("just.shop/ar/tienda-de-z","consultora","Z","show:Y",{type:"info",text:"El perfil sigue mostrando a Y — no es un error, son dos cosas distintas"},"Muestra la tienda de Z. El perfil sigue mostrando a Y (la última que le compró) — no es un error, son dos cosas distintas","tienda"),
+    choice("¿Compra?", [
+      {label:"Compra con Z", steps:[
+        step("just.shop/ar/tienda-de-z","consultora","Z","show:Y",null,"Confirma la compra","cliente"),
+        step("just.shop/ar/tienda-de-z","consultora","Z","show:Z",{type:"success",text:"La próxima vez que entre, el perfil va a mostrar a Z"},"La próxima vez que entre, el perfil va a mostrar a Z","tienda"),
+      ]},
+      {label:"No compra", steps:[
+        step("just.shop/ar/tienda-de-z","consultora","Z","show:Y",{type:"info",text:"El perfil sigue mostrando a Y en el próximo login"},"El perfil sigue mostrando a Y en el próximo login","tienda"),
+      ]}
+    ])
+  ]
+},
+
+Op2_Login_Buscador: {
+  title: "Logueado: redirect a Y y luego cambia por el buscador",
+  option: 2,
+  flow: [
+    step("just.shop/ar/tienda/login","none",null,null,null,"Inicia sesión en la tienda general (sin link)","cliente"),
+    step("just.shop/ar/tienda-de-y","consultora","Y","show:Y",null,"Lo lleva automáticamente a la tienda de Y (última consultora que le compró)","tienda"),
+    step("just.shop/ar/buscador","consultora","Y","show:Y",null,"Usa el buscador y elige a otra consultora (Z)","cliente"),
+    step("just.shop/ar/tienda-de-z","consultora","Z","show:Y",null,"Lo lleva a la tienda de Z","tienda"),
+    choice("¿Compra?", [
+      {label:"Compra con Z", steps:[
+        step("just.shop/ar/tienda-de-z","consultora","Z","show:Y",null,"Confirma la compra","cliente"),
+        step("just.shop/ar/tienda-de-z","consultora","Z","show:Z",{type:"success",text:"La próxima vez que entre, el perfil va a mostrar a Z en vez de Y"},"La próxima vez que entre, el perfil va a mostrar a Z en vez de Y","tienda"),
+      ]},
+      {label:"No compra", steps:[
+        step("just.shop/ar/tienda-de-z","consultora","Z","show:Y",{type:"info",text:"Nada cambia — el perfil y el redirect automático van a seguir mostrando a Y"},"Nada cambia — el perfil y el redirect automático van a seguir mostrando a Y","tienda"),
+      ]}
+    ])
+  ]
+},
+
+};
+
+const sidebarGroups = [
+  {label:"Guest", items:["Guest_LinkX","Guest_General","Guest_Buscador"]},
+  {label:"Registro", items:["Registro_LinkX","Registro_General"]},
+  {label:"Logueado", items:["Op2_Login_General","Op2_Login_LinkZ","Op2_Login_Buscador"]}
+];
+
+let currentKey = null;
+let currentList = null;
+let idx = 0;
+let expanded = [];
+let displayPos = -1;
+let pendingChoice = null;
+let autoTimer = null;
+
+function pull(){
+  if(idx < currentList.length && currentList[idx].kind === "choice"){
+    pendingChoice = currentList[idx];
+    return;
+  }
+  if(idx < currentList.length){
+    expanded.push(currentList[idx]);
+    idx++;
+    displayPos = expanded.length - 1;
+    pendingChoice = null;
+  } else {
+    pendingChoice = null;
+  }
+}
+
+function selectScenario(key){
+  stopAuto();
+  currentKey = key;
+  currentList = scenarios[key].flow;
+  idx = 0;
+  expanded = [];
+  displayPos = -1;
+  pendingChoice = null;
+  pull();
+  renderSidebar();
+  render();
+}
+
+function applyChoice(opt){
+  currentList = opt.steps;
+  idx = 0;
+  pendingChoice = null;
+  pull();
+  render();
+}
+
+function renderSidebar(){
+  const el = document.getElementById("sidebar");
+  el.innerHTML = "";
+  sidebarGroups.forEach(function(g){
+    const h = document.createElement("h3");
+    h.textContent = g.label;
+    el.appendChild(h);
+    const items = g.items;
+    items.forEach(function(key){
+      const b = document.createElement("button");
+      b.className = "scenario-btn" + (key===currentKey ? " active":"");
+      b.textContent = scenarios[key].title;
+      b.onclick = function(){ selectScenario(key); };
+      el.appendChild(b);
+    });
+  });
+}
+
+function currentState(){
+  if(displayPos < 0 || displayPos >= expanded.length) return null;
+  return expanded[displayPos];
+}
+
+function renderHeader(state){
+  const h = document.getElementById("storeHeader");
+  if(!state || state.headerType==="none"){
+    h.innerHTML = '<span class="header-none">No muestra ninguna consultora</span>';
+    return;
+  }
+  h.innerHTML = '<div class="header-consultora">'
+    + '<div class="avatar">' + state.headerName + '</div>'
+    + '<div><span class="name">Estás comprando con ' + state.headerName + '</span><span class="tag">consultora independiente</span></div>'
+    + '</div>';
+}
+
+function renderBody(state){
+  const body = document.getElementById("storeBody");
+  const existing = body.querySelector(".profile-widget, .profile-none");
+  if(existing) existing.remove();
+  if(!state || !state.profile) return;
+
+  if(state.profile === "none"){
+    const d = document.createElement("div");
+    d.className = "profile-none";
+    d.innerHTML = '<div class="label" style="color:var(--ink-soft);font-style:normal;">Tu consultor</div>No existe esta sección en el perfil';
+    body.appendChild(d);
+  } else if(state.profile === "empty"){
+    const d = document.createElement("div");
+    d.className = "profile-widget empty";
+    d.innerHTML = '<div class="label">Tu consultor</div>Todavía no tenés ninguno<div class="caption">Es la consultora a la que le compraste la última vez</div>';
+    body.appendChild(d);
+  } else if(state.profile.indexOf("show:") === 0){
+    const who = state.profile.split(":")[1];
+    const d = document.createElement("div");
+    d.className = "profile-widget";
+    d.innerHTML = '<div class="label">Tu consultor</div><strong>' + who + '</strong><div class="caption">Es la consultora a la que le compraste la última vez</div>';
+    body.appendChild(d);
+  }
+}
+
+function renderBanner(state){
+  const slot = document.getElementById("bannerSlot");
+  slot.innerHTML = "";
+  if(state && state.banner){
+    const d = document.createElement("div");
+    d.className = "banner " + state.banner.type;
+    d.textContent = state.banner.text;
+    slot.appendChild(d);
+  }
+}
+
+function renderNarration(state){
+  const slot = document.getElementById("narrationSlot");
+  slot.innerHTML = "";
+  if(!state) return;
+  const tag = document.createElement("span");
+  tag.className = "actor-tag " + state.actor;
+  tag.textContent = state.actor;
+  const txt = document.createElement("div");
+  txt.className = "narration-text";
+  txt.textContent = state.narration;
+  slot.appendChild(tag);
+  slot.appendChild(txt);
+}
+
+function renderChoices(){
+  const slot = document.getElementById("choicesSlot");
+  slot.innerHTML = "";
+  const atFrontier = displayPos === expanded.length - 1;
+  if(pendingChoice && atFrontier){
+    const label = document.createElement("div");
+    label.className = "prompt";
+    label.textContent = pendingChoice.prompt;
+    slot.appendChild(label);
+    pendingChoice.options.forEach(function(opt){
+      const b = document.createElement("button");
+      b.className = "choice-btn";
+      b.textContent = opt.label;
+      b.onclick = function(){ applyChoice(opt); };
+      slot.appendChild(b);
+    });
+  }
+}
+
+function renderTimeline(){
+  const slot = document.getElementById("timelineSlot");
+  slot.innerHTML = "";
+  const total = Math.max(expanded.length, 1);
+  for(let i=0;i<total;i++){
+    const d = document.createElement("div");
+    d.className = "dot" + (i<displayPos?" done":"") + (i===displayPos?" current":"");
+    slot.appendChild(d);
+  }
+}
+
+function render(){
+  const sc = scenarios[currentKey];
+  document.getElementById("scenarioTitle").textContent = sc.title;
+  const state = currentState();
+  document.getElementById("addressBar").textContent = state ? state.url : "";
+  document.getElementById("stepCount").textContent = expanded.length ? ("Paso " + (displayPos+1) + " de " + expanded.length) : "";
+  renderHeader(state);
+  renderBody(state);
+  renderBanner(state);
+  renderNarration(state);
+  renderChoices();
+  renderTimeline();
+
+  const atFrontier = displayPos === expanded.length - 1;
+  const canGoNext = displayPos < expanded.length - 1 || (atFrontier && !pendingChoice && idx < currentList.length);
+  document.getElementById("btnNext").disabled = !canGoNext;
+  document.getElementById("btnPrev").disabled = displayPos <= 0;
+}
+
+document.getElementById("btnNext").onclick = function(){
+  if(displayPos < expanded.length - 1){
+    displayPos++;
+    render();
+  } else if(!pendingChoice){
+    pull();
+    render();
+  }
+};
+document.getElementById("btnPrev").onclick = function(){
+  if(displayPos > 0){
+    displayPos--;
+    render();
+  }
+};
+document.getElementById("btnReset").onclick = function(){ selectScenario(currentKey); };
+
+function stopAuto(){
+  clearInterval(autoTimer);
+  autoTimer = null;
+  const b = document.getElementById("btnAuto");
+  if(b) b.textContent = "▶ Reproducir";
+}
+document.getElementById("btnAuto").onclick = function(){
+  if(autoTimer){ stopAuto(); return; }
+  document.getElementById("btnAuto").textContent = "⏸ Pausar";
+  autoTimer = setInterval(function(){
+    if(pendingChoice && displayPos === expanded.length-1){ stopAuto(); return; }
+    if(displayPos < expanded.length-1){
+      displayPos++;
+      render();
+    } else if(idx < currentList.length){
+      pull();
+      render();
+    } else {
+      stopAuto();
+    }
+  }, 2200);
+};
+
+selectScenario("Guest_LinkX");
+</script>
+</body>
+</html>
