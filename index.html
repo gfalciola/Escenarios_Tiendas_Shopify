@@ -283,7 +283,20 @@ Registro_LinkX: {
       ]},
       {label:"No es consultora", steps:[
         step("just.shop/ar/tienda-de-x","consultora","X",null,{type:"success",text:"Cuenta creada"},"Cuenta creada","tienda"),
-        compraChoice("just.shop/ar/tienda-de-x","consultora","X",null,"La venta queda a nombre de X")
+        step("just.shop/ar/tienda-de-x","consultora","X",null,{type:"info",text:"Por ahora es solo una cuenta de Shopify. No se sincroniza con el ERP — sirve únicamente para marketing (Shopify / GetResponse)"},"Por ahora es solo una cuenta de Shopify. No se sincroniza con el ERP — sirve únicamente para marketing (Shopify / GetResponse)","tienda"),
+        choice("¿Compra en el momento (logueado con esta cuenta)?", [
+          {label:"Sí, compra ahora", steps:[
+            step("just.shop/ar/tienda-de-x","consultora","X",null,null,"Confirma la compra","cliente"),
+            step("just.shop/ar/tienda-de-x","consultora","X",null,{type:"success",text:"La venta queda a nombre de X. Como compró logueado con esta cuenta, recién ahora es \"cliente registrado\" en el ERP — y se agrega como contacto de X"},"La venta queda a nombre de X. Como compró logueado con esta cuenta, recién ahora es \"cliente registrado\" en el ERP — y queda como contacto de X","tienda"),
+          ]},
+          {label:"No, no compra ahora", steps:[
+            step("just.shop/ar/tienda-de-x","consultora","X",null,{type:"info",text:"Sigue siendo solo una cuenta de Shopify — todavía no es \"cliente registrado\" en el ERP"},"Sigue siendo solo una cuenta de Shopify — todavía no es \"cliente registrado\" en el ERP","tienda"),
+          ]},
+          {label:"Compra como invitado, en otra visita, sin loguearse", steps:[
+            step("just.shop/ar/tienda-de-x","consultora","X",null,null,"En otra visita, completa una compra sin loguearse con esta cuenta","cliente"),
+            step("just.shop/ar/tienda-de-x","consultora","X",null,{type:"info",text:"La venta se atribuye a X igual que siempre, pero NO queda asociada a esta cuenta ni la convierte en \"cliente registrado\""},"La venta se atribuye a X igual que siempre, pero NO queda asociada a esta cuenta ni la convierte en \"cliente registrado\"","tienda"),
+          ]}
+        ])
       ]}
     ])
   ]
@@ -299,7 +312,20 @@ Registro_General: {
       ]},
       {label:"No es consultora", steps:[
         step("just.shop/ar/tienda","none",null,null,{type:"success",text:"Cuenta creada"},"Cuenta creada","tienda"),
-        compraChoice("just.shop/ar/tienda","none",null,null,ALGO_NOTE)
+        step("just.shop/ar/tienda","none",null,null,{type:"info",text:"Por ahora es solo una cuenta de Shopify. No se sincroniza con el ERP — sirve únicamente para marketing (Shopify / GetResponse)"},"Por ahora es solo una cuenta de Shopify. No se sincroniza con el ERP — sirve únicamente para marketing (Shopify / GetResponse)","tienda"),
+        choice("¿Compra en el momento (logueado con esta cuenta)?", [
+          {label:"Sí, compra ahora", steps:[
+            step("just.shop/ar/tienda","none",null,null,null,"Confirma la compra","cliente"),
+            step("just.shop/ar/tienda","none",null,null,{type:"success",text:ALGO_NOTE + ". Como compró logueado con esta cuenta, recién ahora es \"cliente registrado\" en el ERP — y se agrega como contacto de la compañía (no de una consultora en particular)"},ALGO_NOTE + ". Como compró logueado con esta cuenta, recién ahora es \"cliente registrado\" en el ERP — y queda como contacto de la compañía (no de una consultora en particular)","tienda"),
+          ]},
+          {label:"No, no compra ahora", steps:[
+            step("just.shop/ar/tienda","none",null,null,{type:"info",text:"Sigue siendo solo una cuenta de Shopify — todavía no es \"cliente registrado\" en el ERP"},"Sigue siendo solo una cuenta de Shopify — todavía no es \"cliente registrado\" en el ERP","tienda"),
+          ]},
+          {label:"Compra como invitado, en otra visita, sin loguearse", steps:[
+            step("just.shop/ar/tienda","none",null,null,null,"En otra visita, completa una compra sin loguearse con esta cuenta","cliente"),
+            step("just.shop/ar/tienda","none",null,null,{type:"info",text:"La venta se atribuye por el algoritmo igual que siempre, pero NO queda asociada a esta cuenta ni la convierte en \"cliente registrado\""},"La venta se atribuye por el algoritmo igual que siempre, pero NO queda asociada a esta cuenta ni la convierte en \"cliente registrado\"","tienda"),
+          ]}
+        ])
       ]}
     ])
   ]
@@ -318,7 +344,7 @@ Op2_Login_General: {
         choice("¿Le compró antes a alguien en los últimos 5 años?", [
           {label:"Sí, le compró a Y", steps:[
             step("just.shop/ar/tienda-de-y","consultora","Y","show:Y",null,"Lo lleva automáticamente a la tienda de Y (última consultora que le compró)","tienda"),
-            compraChoice("just.shop/ar/tienda-de-y","consultora","Y","show:Y",ALGO_NOTE)
+            compraChoice("just.shop/ar/tienda-de-y","consultora","Y","show:Y","La venta se asigna a Y — está comprando en su tienda, es lo mismo que si hubiera entrado por su link")
           ]},
           {label:"No, nunca le compró a nadie", steps:[
             step("just.shop/ar/tienda","none",null,"empty",null,"Se queda en la tienda general","tienda"),
@@ -339,7 +365,7 @@ Op2_Login_LinkZ: {
     choice("¿Compra?", [
       {label:"Compra con Z", steps:[
         step("just.shop/ar/tienda-de-z","consultora","Z","show:Y",null,"Confirma la compra","cliente"),
-        step("just.shop/ar/tienda-de-z","consultora","Z","show:Z",{type:"success",text:"La próxima vez que entre, el perfil va a mostrar a Z"},"La próxima vez que entre, el perfil va a mostrar a Z","tienda"),
+        step("just.shop/ar/tienda-de-z","consultora","Z","show:Z",{type:"success",text:"La próxima vez que entre, el perfil va a mostrar a Z. Además, en el ERP se suma como contacto de Z (sin reemplazar los contactos que ya tenía)"},"La próxima vez que entre, el perfil va a mostrar a Z. Además, en el ERP se suma como contacto de Z (sin reemplazar los contactos que ya tenía)","tienda"),
       ]},
       {label:"No compra", steps:[
         step("just.shop/ar/tienda-de-z","consultora","Z","show:Y",{type:"info",text:"El perfil sigue mostrando a Y en el próximo login"},"El perfil sigue mostrando a Y en el próximo login","tienda"),
@@ -359,7 +385,7 @@ Op2_Login_Buscador: {
     choice("¿Compra?", [
       {label:"Compra con Z", steps:[
         step("just.shop/ar/tienda-de-z","consultora","Z","show:Y",null,"Confirma la compra","cliente"),
-        step("just.shop/ar/tienda-de-z","consultora","Z","show:Z",{type:"success",text:"La próxima vez que entre, el perfil va a mostrar a Z en vez de Y"},"La próxima vez que entre, el perfil va a mostrar a Z en vez de Y","tienda"),
+        step("just.shop/ar/tienda-de-z","consultora","Z","show:Z",{type:"success",text:"La próxima vez que entre, el perfil va a mostrar a Z en vez de Y. Además, en el ERP se suma como contacto de Z (sin reemplazar los contactos que ya tenía, como Y)"},"La próxima vez que entre, el perfil va a mostrar a Z en vez de Y. Además, en el ERP se suma como contacto de Z (sin reemplazar los contactos que ya tenía, como Y)","tienda"),
       ]},
       {label:"No compra", steps:[
         step("just.shop/ar/tienda-de-z","consultora","Z","show:Y",{type:"info",text:"Nada cambia — el perfil y el redirect automático van a seguir mostrando a Y"},"Nada cambia — el perfil y el redirect automático van a seguir mostrando a Y","tienda"),
